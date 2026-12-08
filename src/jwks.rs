@@ -1,5 +1,5 @@
 use std::collections::HashMap;
-use std::sync::RwLock;
+use std::sync::{Arc, RwLock};
 use std::time::{Duration, Instant};
 
 use jsonwebtoken::{Algorithm, DecodingKey, Validation, decode, decode_header};
@@ -14,6 +14,18 @@ const CACHE_TTL: Duration = Duration::from_secs(60 * 60);
 /// that can happen keeps a stream of tokens carrying a made-up kid from
 /// turning into one outbound request each.
 const REFETCH_INTERVAL: Duration = Duration::from_secs(60);
+
+#[allow(deprecated)]
+fn agent() -> ureq::Agent {
+    let tls = ureq::tls::TlsConfig::builder()
+        .provider(ureq::tls::TlsProvider::Rustls)
+        .unversioned_rustls_crypto_provider(Arc::new(rustls::crypto::ring::default_provider()))
+        .build();
+    ureq::Agent::config_builder()
+        .tls_config(tls)
+        .build()
+        .new_agent()
+}
 
 #[derive(Deserialize)]
 struct JwkSet {
@@ -103,7 +115,8 @@ impl Jwks {
         // REFETCH_INTERVAL for as long as a kid stays unknown.
         let url = self.url.clone();
         let set: JwkSet = tokio::task::spawn_blocking(move || {
-            ureq::get(&url)
+            agent()
+                .get(&url)
                 .call()
                 .map_err(|error| format!("JWKS fetch failed: {error}"))?
                 .body_mut()
@@ -213,7 +226,8 @@ mod live_tests {
 
         let url = jwks.url.clone();
         let set: JwkSet = tokio::task::spawn_blocking(move || {
-            ureq::get(&url)
+            agent()
+                .get(&url)
                 .call()
                 .expect("fetch jwks")
                 .body_mut()
