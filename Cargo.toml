@@ -30,8 +30,8 @@ sha2 = "0.11.2"
 tokio = { version = "1.54.2", features = ["fs", "macros", "net", "rt-multi-thread", "signal"] }
 tower-cookies = "0.11"
 tower-http = { version = "0.7.1", features = ["fs"] }
-tracing = "0.1.44"
-tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
 ureq = { version = "3.6.0", default-features = false, features = ["gzip", "json", "rustls-no-provider", "rustls-webpki-roots"] }
 
 [dev-dependencies]
